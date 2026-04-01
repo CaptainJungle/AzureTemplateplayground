@@ -1,0 +1,29 @@
+#Slowly configuring and debugging
+
+import azure.functions as func
+import json
+
+# Dictionary to store the Jungle Squad members
+jungle_squad = {
+    "Alpha": 'Kyle G',
+    "Bravo": 'Bobtester1',
+    "Charlie": 'CharlieTest1',
+    "Delta": 'DeltaTest1',
+    "Echo": 'EchoTest1 '
+}
+
+
+app = func.FunctionApp(http_auth_level=func.AuthLevel.FUNCTION)
+
+@app.route(route="JungleSquad/{codename?}/GetJungleSquad", methods=["GET"])
+def GetJungleSquad(req: func.HttpRequest) -> func.HttpResponse:
+    codename = req.route_params.get('codename')
+    if codename:
+        member = jungle_squad.get(codename)
+        if member:
+            return func.HttpResponse(json.dumps(member), mimetype="application/json")
+        else:
+            return func.HttpResponse("Member not found", status_code=404)
+
+    # if no codename is provided, return the entire Jungle Squad
+    return func.HttpResponse(json.dumps(jungle_squad), mimetype="application/json")
